@@ -22,9 +22,10 @@ pandoc -f gfm -t html5 --wrap=none <source.md>
 ```
 
 Use exactly that version: another may render the same markdown differently. The
-rest of each file (head, styles) is hand-written. All three pages share the same head
-and styles; only `<title>` and the `description` meta differ. Keep the styles in
-step when you change one.
+rest of each file (head, styles, and the footer after `</main>`) is hand-written.
+All three pages share the same head, styles and footer; only `<title>`, the
+`description` meta, and the `og:title`, `og:description` and `og:url` share tags
+differ. Keep them in step when you change one.
 
 To regenerate a page, with frentrip3 checked out beside this repo, replace the
 lines between `<main>` and `</main>` with pandoc's output, for example:
@@ -44,8 +45,9 @@ close=$(grep -nx '</main>' "$page" | cut -d: -f1)
 frentrip3's `Legal pages` workflow (`.github/workflows/legal-pages.yml`)
 re-renders the three sources with pandoc 3.1.3 and compares the result with
 this repo's `main`. It compares only the generated part, between the `<main>`
-and `</main>` lines; the head and styles are not checked. Keep those two marker
-lines exactly as they are (no indent): without them the check cannot run.
+and `</main>` lines; the head, styles and footer are not checked. Keep those
+two marker lines exactly as they are (no indent): without them the check cannot
+run.
 
 It runs on merges to frentrip3 `main` that change one of the three sources (or
 the check), weekly, and on demand. A merge here does not start it, so after

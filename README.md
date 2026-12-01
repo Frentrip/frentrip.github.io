@@ -18,7 +18,9 @@ a post's text: the script rewrites everything else in them.
   `blog/posts.json`, newest first. Dates are ISO with an offset
   (`2026-12-01T09:00:00+00:00`); set `datePublished` to the day it goes live,
   and move `dateModified` when the text changes, since the sitemap and the
-  structured data report it.
+  structured data report it. A post may be given an earlier `datePublished` on
+  purpose: the first seven went live together on 2026-11-30 with spread-out
+  dates, and that was deliberate (owner, 2026-12-01).
 - **To add a post**: add its entry to `posts.json`, create
   `blog/<slug>/index.html` holding just the two marker lines with the text
   between them, run `node scripts/build-blog.mjs`, and commit every file it

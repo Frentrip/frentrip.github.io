@@ -3,6 +3,39 @@
 Frentrip's public pages, served by GitHub Pages at https://frentrip.com (the
 old frentrip.github.io addresses redirect there; `CNAME` holds the domain).
 
+## The blog
+
+`scripts/build-blog.mjs` (Node 18+, no dependencies) builds the blog from
+`blog/posts.json`: every post at `blog/<slug>/index.html`, the listing at
+`blog/index.html`, and `sitemap.xml`. Do not edit those files by hand outside
+a post's text: the script rewrites everything else in them.
+
+- **A post's text** lives in its own page, between the
+  `<!-- post body: start -->` and `<!-- post body: end -->` lines (keep both
+  exactly as they are, unindented). Use `<h2>` for its headings; the page's
+  `<h1>` is the title from `posts.json`.
+- **Its title, meta title, description, category, keywords and dates** live in
+  `blog/posts.json`, newest first. Dates are ISO with an offset
+  (`2026-12-01T09:00:00+00:00`); set `datePublished` to the day it goes live,
+  and move `dateModified` when the text changes, since the sitemap and the
+  structured data report it.
+- **To add a post**: add its entry to `posts.json`, create
+  `blog/<slug>/index.html` holding just the two marker lines with the text
+  between them, run `node scripts/build-blog.mjs`, and commit every file it
+  changes.
+- **To check** that the committed files match the script, run
+  `node scripts/build-blog.mjs --check`. This repo has no CI, so nothing runs
+  it for you.
+
+The posts so far come from the "SEO Blogs" folder in Google Drive; each doc's
+"SEO information" table gives the slug, meta title, description and keywords.
+
+Post URLs (`/blog/<slug>/`, with the trailing slash) are indexed by search
+engines once published. Keep them when the site moves (frentrip3's roadmap
+plans an `apps/marketing` site): a static host cannot redirect.
+
+`robots.txt` is hand-written and points crawlers at `sitemap.xml`.
+
 ## Generated pages
 
 Three pages are generated from markdown in Frentrip/frentrip3. Change the text
@@ -24,8 +57,8 @@ pandoc -f gfm -t html5 --wrap=none <source.md>
 Use exactly that version: another may render the same markdown differently. The
 rest of each file (head, styles, and the footer after `</main>`) is hand-written.
 All three pages share the same head, styles and footer; only `<title>`, the
-`description` meta, and the `og:title`, `og:description` and `og:url` share tags
-differ. Keep them in step when you change one.
+`description` meta, the `canonical` link (the page's own URL, with the trailing
+slash), and the `og:title`, `og:description` and `og:url` share tags differ. Keep them in step when you change one.
 
 To regenerate a page, with frentrip3 checked out beside this repo, replace the
 lines between `<main>` and `</main>` with pandoc's output, for example:

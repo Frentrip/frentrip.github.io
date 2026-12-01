@@ -1,0 +1,128 @@
+{
+  "posts": [
+    {
+      "slug": "travel-tracking-app",
+      "title": "How I Keep Track of the Countries I've Visited",
+      "metaTitle": "Track the Countries You've Visited With Frentrip",
+      "description": "Track countries, states, continents and national parks you've visited, unlock travel awards and relive your adventures with Frentrip's digital travel diary.",
+      "category": "Travel Memories & Achievements",
+      "keywords": [
+        "Travel tracking app",
+        "Digital travel diary",
+        "countries visited tracker",
+        "Travel history app",
+        "countries visited map",
+        "travel achievements",
+        "US states visited tracker",
+        "personal travel timeline"
+      ],
+      "datePublished": "2026-12-01T09:00:00+00:00",
+      "dateModified": "2026-12-01T09:00:00+00:00"
+    },
+    {
+      "slug": "travel-inspiration-from-friends",
+      "title": "How I Found Travel Inspiration From My Friends",
+      "metaTitle": "Find Travel Inspiration From Your Friends | Frentrip",
+      "description": "Discover new destinations, explore your friends' travel experiences and find personalised travel inspiration with Frentrip.",
+      "category": "Travel Inspiration & Social Travel",
+      "keywords": [
+        "Travel inspiration app",
+        "Travel recommendations from friends",
+        "social travel app",
+        "Find travel inspiration",
+        "personalised travel recommendations",
+        "travel social network",
+        "discover travel destinations"
+      ],
+      "datePublished": "2026-11-21T09:00:00+00:00",
+      "dateModified": "2026-11-21T09:00:00+00:00"
+    },
+    {
+      "slug": "travel-organiser-app",
+      "title": "How I Keep All My Travel Plans in One Place",
+      "metaTitle": "How I Keep All My Travel Plans in One Place | Frentrip",
+      "description": "Keep your travel plans, accommodation, transport and booking confirmations organised in one place with Frentrip's travel organiser app.",
+      "category": "Travel Organisation",
+      "keywords": [
+        "Travel organiser app",
+        "Travel booking organiser",
+        "travel planning calendar",
+        "Travel reservation tracker",
+        "holiday booking organiser",
+        "travel itinerary management",
+        "organise travel bookings"
+      ],
+      "datePublished": "2026-11-12T09:00:00+00:00",
+      "dateModified": "2026-11-12T09:00:00+00:00"
+    },
+    {
+      "slug": "two-week-europe-itinerary-planner",
+      "title": "How I Created a Two Week Europe Itinerary",
+      "metaTitle": "How I Planned a Two Week Europe Itinerary | Frentrip",
+      "description": "Plan your European adventure with Frentrip's travel itinerary planner. Organise destinations, optimise travel routes and build detailed daily itineraries.",
+      "category": "Itinerary Planning",
+      "keywords": [
+        "Travel itinerary planner",
+        "Europe trip planner",
+        "two week Europe itinerary",
+        "Multi city trip planner",
+        "daily travel itinerary",
+        "Europe travel planning app",
+        "vacation itinerary builder"
+      ],
+      "datePublished": "2026-11-02T09:00:00+00:00",
+      "dateModified": "2026-11-02T09:00:00+00:00"
+    },
+    {
+      "slug": "travel-expense-splitting-app",
+      "title": "How We Split Expenses on Our Friends' Holiday",
+      "metaTitle": "How to Split Travel Expenses With Friends | Frentrip",
+      "description": "Easily split holiday expenses with friends using Frentrip's free expense tracker, integrated trip planning and automatic payment reminders.",
+      "category": "Travel Expenses",
+      "keywords": [
+        "Travel expense splitting app",
+        "Split travel expenses with friends",
+        "group travel expense tracker",
+        "Splitwise alternative for travel",
+        "holiday expense sharing",
+        "group trip expenses"
+      ],
+      "datePublished": "2026-10-23T09:00:00+00:00",
+      "dateModified": "2026-10-23T09:00:00+00:00"
+    },
+    {
+      "slug": "planning-a-trip-with-friends",
+      "title": "How We Finally Got Everyone to Agree on a Holiday",
+      "metaTitle": "How to Plan a Trip With Friends Without Stress | Frentrip",
+      "description": "Make planning a trip with friends easier with availability polls, ranked voting, accommodation polls and automatic reminders from Frentrip.",
+      "category": "Group Travel",
+      "keywords": [
+        "Planning a trip with friends",
+        "Group trip planning app",
+        "group holiday planner",
+        "Group travel voting",
+        "travel availability poll",
+        "collaborative trip planner"
+      ],
+      "datePublished": "2026-10-13T09:00:00+00:00",
+      "dateModified": "2026-10-13T09:00:00+00:00"
+    },
+    {
+      "slug": "solo-travel-planning-app",
+      "title": "How I Planned a Solo Trip Without the Stress",
+      "metaTitle": "How I Planned a Solo Trip Without Stress | Frentrip",
+      "description": "Discover how Frentrip simplifies solo travel with AI itineraries, booking tracking, identity verification and live check ins for family.",
+      "category": "Solo Travel",
+      "keywords": [
+        "Solo travel planning app",
+        "AI trip planner",
+        "Solo travel itinerary planner",
+        "solo travel safety",
+        "solo trip organiser",
+        "best apps for solo travellers"
+      ],
+      "datePublished": "2026-10-03T09:00:00+00:00",
+      "dateModified": "2026-10-03T09:00:00+00:00"
+    }
+  ]
+}

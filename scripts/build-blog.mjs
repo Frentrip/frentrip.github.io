@@ -59,6 +59,18 @@ const POST_FIELDS = {
 };
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
 
+// Date.parse accepts 2026-02-30 (it rolls over to 2 March), so check that the
+// calendar date and time survive a round trip.
+function isRealDate(text) {
+  const [y, mo, d, h, mi, s] = text.slice(0, 19).split(/[-T:]/).map(Number);
+  const date = new Date(Date.UTC(y, mo - 1, d, h, mi, s));
+  return (
+    date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d &&
+    date.getUTCHours() === h && date.getUTCMinutes() === mi && date.getUTCSeconds() === s &&
+    !Number.isNaN(Date.parse(text))
+  );
+}
+
 function readPosts() {
   let data;
   try {
@@ -88,14 +100,16 @@ function readPosts() {
     if (seen.has(post.slug)) fail(`${where}: slug is listed twice`);
     seen.add(post.slug);
     for (const key of ['datePublished', 'dateModified']) {
-      if (!DATE_TIME.test(post[key]) || Number.isNaN(Date.parse(post[key]))) {
-        fail(`${where}: ${key} must look like 2026-12-01T09:00:00+00:00`);
+      if (!DATE_TIME.test(post[key]) || !isRealDate(post[key])) {
+        fail(`${where}: ${key} must be a real date and time like 2026-12-01T09:00:00+00:00`);
       }
     }
-    if (post.dateModified < post.datePublished) fail(`${where}: dateModified is before datePublished`);
+    if (Date.parse(post.dateModified) < Date.parse(post.datePublished)) {
+      fail(`${where}: dateModified is before datePublished`);
+    }
   }
   for (let i = 1; i < data.posts.length; i++) {
-    if (data.posts[i].datePublished > data.posts[i - 1].datePublished) {
+    if (Date.parse(data.posts[i].datePublished) > Date.parse(data.posts[i - 1].datePublished)) {
       fail(`posts must be listed newest first; ${data.posts[i].slug} is newer than the one above it`);
     }
   }
@@ -321,13 +335,13 @@ ${END}
   <p>Plan trips with your friends, all in one place. Coming soon to iPhone and Android.</p>
   <p><a href="/">Find out more about Frentrip</a></p>
 </section>
-<section class="more" aria-labelledby="more-title">
+${related.length ? `<section class="more" aria-labelledby="more-title">
   <h2 id="more-title">More from the blog</h2>
   <ul class="posts">
 ${related.map((r) => card(r.post, readingMinutes(r.words), 'h3')).join('\n')}
   </ul>
 </section>
-</main>
+` : ''}</main>
 ${FOOTER}`;
 }
 
@@ -368,7 +382,9 @@ ${FOOTER}`;
 }
 
 function sitemap(items) {
-  const newest = items.map(({ post }) => post.dateModified).sort().at(-1);
+  const newest = items
+    .map(({ post }) => post.dateModified)
+    .reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
   const entry = (path, lastmod) =>
     `  <url>\n    <loc>${SITE}${path}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ''}  </url>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -400,7 +416,10 @@ const items = posts.map((post) => {
 // Build every file before writing any, so a bad input changes nothing.
 const outputs = new Map();
 items.forEach((item, i) => {
-  const related = [1, 2, 3].map((n) => items[(i + n) % items.length]).filter((r) => r !== item);
+  // The next three posts, wrapping round; fewer when the blog has fewer.
+  const related = [1, 2, 3]
+    .slice(0, items.length - 1)
+    .map((n) => items[(i + n) % items.length]);
   outputs.set(`blog/${item.post.slug}/index.html`, postPage(item.post, item.body, item.words, related));
 });
 outputs.set('blog/index.html', indexPage(items));

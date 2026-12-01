@@ -57,8 +57,8 @@ pandoc -f gfm -t html5 --wrap=none <source.md>
 Use exactly that version: another may render the same markdown differently. The
 rest of each file (head, styles, and the footer after `</main>`) is hand-written.
 All three pages share the same head, styles and footer; only `<title>`, the
-`description` meta, and the `og:title`, `og:description` and `og:url` share tags
-differ. Keep them in step when you change one.
+`description` meta, the `canonical` link (the page's own URL, with the trailing
+slash), and the `og:title`, `og:description` and `og:url` share tags differ. Keep them in step when you change one.
 
 To regenerate a page, with frentrip3 checked out beside this repo, replace the
 lines between `<main>` and `</main>` with pandoc's output, for example:

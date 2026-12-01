@@ -36,6 +36,15 @@ plans an `apps/marketing` site): a static host cannot redirect.
 
 `robots.txt` is hand-written and points crawlers at `sitemap.xml`.
 
+## Icons
+
+`favicon.ico` (16, 32 and 48 px), `assets/favicon.svg` and
+`assets/apple-touch-icon.png` (180 px) are the app's icon, from frentrip3's
+`apps/mobile/assets/icon-source/` (`icon-small.svg` for the first two, `icon.svg`
+for the last), rendered with the resvg version that folder's README names. Every
+page links all three in its head (the blog's through `scripts/build-blog.mjs`).
+When the app icon changes there, render and copy new versions here.
+
 ## Generated pages
 
 Three pages are generated from markdown in Frentrip/frentrip3. Change the text
@@ -56,7 +65,8 @@ pandoc -f gfm -t html5 --wrap=none <source.md>
 
 Use exactly that version: another may render the same markdown differently. The
 rest of each file (head, styles, and the footer after `</main>`) is hand-written.
-All three pages share the same head, styles and footer; only `<title>`, the
+All three pages share the same head (including the icon links), styles and
+footer; only `<title>`, the
 `description` meta, the `canonical` link (the page's own URL, with the trailing
 slash), and the `og:title`, `og:description` and `og:url` share tags differ. Keep them in step when you change one.
 

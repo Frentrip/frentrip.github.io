@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+      <stop offset="0" stop-color="#FF5E62"/>
+      <stop offset="0.68" stop-color="#FFB347"/>
+    </linearGradient>
+    <linearGradient id="sea" gradientUnits="userSpaceOnUse" x1="0" y1="68" x2="0" y2="100">
+      <stop offset="0" stop-color="#FFD98A"/>
+      <stop offset="0.65" stop-color="#13B5C9"/>
+    </linearGradient>
+    <clipPath id="above-horizon"><rect x="-100" y="-100" width="300" height="168"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="100" height="69" fill="url(#sky)"/>
+  <circle cx="50" cy="50" r="24" fill="#FFF1A8" clip-path="url(#above-horizon)"/>
+  <rect x="0" y="68" width="100" height="32" fill="url(#sea)"/>
+  <path d="M0 -14 C2 -14 3 -12 3 -9 L3 -3 L14 4 L14 7 L3 3 L3 9 L7 12 L7 14 L0 12 L-7 14 L-7 12 L-3 9 L-3 3 L-14 7 L-14 4 L-3 -3 L-3 -9 C-3 -12 -2 -14 0 -14 Z" fill="#FFFFFF" transform="translate(73 14) rotate(85) scale(0.68)"/>
+</svg>

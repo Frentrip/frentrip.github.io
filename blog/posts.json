@@ -1,6 +1,24 @@
 {
   "posts": [
     {
+      "slug": "claude-chrome-past-trips",
+      "title": "How I used Claude with the Chrome plugin to search for all of my past flights in Gmail and insert the trips into Frentrip",
+      "metaTitle": "Import Your Past Trips Into Frentrip With Claude in Chrome",
+      "description": "How I had Claude in Chrome read fifteen years of flight receipts in Gmail and photo albums in Google Photos, then add every trip, with dates and places, to my Frentrip account.",
+      "category": "Travel Memories & Achievements",
+      "keywords": [
+        "Claude in Chrome",
+        "AI travel assistant",
+        "import past trips",
+        "travel history app",
+        "flight receipts Gmail",
+        "personal travel timeline",
+        "countries visited tracker"
+      ],
+      "datePublished": "2026-12-05T09:00:00+00:00",
+      "dateModified": "2026-12-05T09:00:00+00:00"
+    },
+    {
       "slug": "travel-tracking-app",
       "title": "How I Keep Track of the Countries I've Visited",
       "metaTitle": "Track the Countries You've Visited With Frentrip",

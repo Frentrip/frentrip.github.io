@@ -1,0 +1,93 @@
+/*
+ * GENERATED FILE - do not edit.
+ * Source: frentrip3 packages/ui/src/tokens.ts, the app's default theme.
+ * Regenerate, from a frentrip3 checkout:
+ *   pnpm --filter @frentrip/ui tokens --site <path to this file>
+ */
+
+:root {
+  color-scheme: light dark;
+  --color-canvas: rgb(255, 255, 255);
+  --color-surface: rgb(255, 255, 255);
+  --color-surface-raised: rgb(241, 243, 244);
+  --color-surface-sunken: rgb(232, 234, 237);
+  --color-content: rgb(32, 33, 36);
+  --color-muted: rgb(95, 99, 104);
+  --color-subtle: rgb(154, 160, 166);
+  --color-on-accent: rgb(255, 255, 255);
+  --color-on-brand: rgb(255, 255, 255);
+  --color-on-status: rgb(255, 255, 255);
+  --color-on-accent-fill: rgb(32, 33, 36);
+  --color-border: rgb(218, 220, 224);
+  --color-border-strong: rgb(189, 193, 198);
+  --color-brand: rgb(25, 103, 210);
+  --color-brand-hover: rgb(23, 78, 166);
+  --color-brand-subtle: rgb(232, 240, 254);
+  --color-accent: rgb(251, 188, 4);
+  --color-accent-subtle: rgb(254, 247, 224);
+  --color-danger: rgb(197, 34, 31);
+  --color-danger-subtle: rgb(252, 232, 230);
+  --color-success: rgb(19, 115, 51);
+  --color-success-subtle: rgb(230, 244, 234);
+  --color-warning: rgb(168, 90, 0);
+  --color-warning-subtle: rgb(254, 239, 227);
+  --color-info: rgb(0, 121, 107);
+  --color-info-subtle: rgb(224, 242, 241);
+  --color-scrim: rgb(0, 0, 0);
+  --color-map-sea: rgb(207, 225, 247);
+  --color-map-land: rgb(238, 236, 230);
+  --color-map-border: rgb(205, 202, 194);
+  --color-map-road: rgb(255, 255, 255);
+  --color-map-label: rgb(95, 94, 90);
+  --color-map-water-label: rgb(62, 93, 133);
+  --color-map-planned: rgb(176, 148, 230);
+  --color-chart-1: rgb(26, 115, 232);
+  --color-chart-2: rgb(214, 92, 0);
+  --color-chart-3: rgb(46, 139, 58);
+  --color-chart-4: rgb(142, 54, 196);
+  --color-chart-5: rgb(214, 40, 124);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: rgb(32, 33, 36);
+    --color-surface: rgb(41, 42, 45);
+    --color-surface-raised: rgb(53, 54, 58);
+    --color-surface-sunken: rgb(60, 64, 67);
+    --color-content: rgb(232, 234, 237);
+    --color-muted: rgb(154, 160, 166);
+    --color-subtle: rgb(112, 117, 122);
+    --color-on-accent: rgb(255, 255, 255);
+    --color-on-brand: rgb(32, 33, 36);
+    --color-on-status: rgb(32, 33, 36);
+    --color-on-accent-fill: rgb(32, 33, 36);
+    --color-border: rgb(60, 64, 67);
+    --color-border-strong: rgb(95, 99, 104);
+    --color-brand: rgb(138, 180, 248);
+    --color-brand-hover: rgb(174, 203, 250);
+    --color-brand-subtle: rgb(25, 45, 78);
+    --color-accent: rgb(253, 214, 99);
+    --color-accent-subtle: rgb(66, 54, 14);
+    --color-danger: rgb(236, 106, 94);
+    --color-danger-subtle: rgb(72, 26, 24);
+    --color-success: rgb(129, 201, 149);
+    --color-success-subtle: rgb(22, 58, 34);
+    --color-warning: rgb(252, 173, 112);
+    --color-warning-subtle: rgb(80, 48, 20);
+    --color-info: rgb(120, 217, 206);
+    --color-info-subtle: rgb(16, 60, 56);
+    --color-scrim: rgb(0, 0, 0);
+    --color-map-sea: rgb(23, 33, 46);
+    --color-map-land: rgb(51, 54, 59);
+    --color-map-border: rgb(32, 33, 36);
+    --color-map-road: rgb(74, 77, 83);
+    --color-map-label: rgb(180, 183, 187);
+    --color-map-water-label: rgb(143, 169, 204);
+    --color-map-planned: rgb(107, 57, 213);
+    --color-chart-1: rgb(100, 170, 255);
+    --color-chart-2: rgb(255, 160, 80);
+    --color-chart-3: rgb(120, 205, 120);
+    --color-chart-4: rgb(200, 140, 255);
+    --color-chart-5: rgb(255, 128, 180);
+  }
+}

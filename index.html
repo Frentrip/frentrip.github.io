@@ -41,6 +41,10 @@ main{position:relative;width:100%;max-width:24rem;background:var(--color-surface
 .brand{margin:0;font:inherit}
 .tagline{margin:.75rem 0 0;color:var(--color-muted);font-size:.875rem}
 .soon{margin:1.5rem 0 0}
+.play{display:inline-block;margin-top:.25rem;border-radius:.5rem}
+.play img{display:block;width:12rem;max-width:100%;height:auto}
+.note{margin:0;color:var(--color-muted);font-size:.8125rem}
+.legal{margin:.75rem 0 0;color:var(--color-muted);font-size:.75rem}
 .open{display:inline-block;margin-top:1rem;padding:.625rem 1.25rem;border-radius:999px;border:1px solid var(--color-border);
   color:var(--color-content);text-decoration:none;font-weight:600}
 .open:hover,.open:focus-visible{background:var(--color-surface-raised)}
@@ -57,7 +61,14 @@ a{color:var(--color-brand)}
     </picture>
   </h1>
   <p class="tagline">Plan trips with your friends.</p>
-  <p class="soon">Coming soon to iPhone and Android.</p>
+  <p class="soon">Now in early access on Android in Canada, the US, the UK and New Zealand.</p>
+  <!--
+    Google's official badge, unmodified (assets/google-play-badge.png; see the
+    README, "Store badge"). Its transparent padding is Google's required clear
+    space, so do not crop it or add a border.
+  -->
+  <a class="play" href="https://play.google.com/store/apps/details?id=com.frentrip.app"><img src="assets/google-play-badge.png" width="646" height="250" alt="Get it on Google Play"></a>
+  <p class="note">Early access is invite-only for now. New here? Sign in and we’ll save your request to join. iPhone coming soon.</p>
   <!--
     A path the installed app claims (frentrip3 apps/mobile/app.json and
     public/.well-known), so a tap opens the app on a phone that has it and the
@@ -66,6 +77,7 @@ a{color:var(--color-brand)}
   -->
   <a class="open" href="https://app.frentrip.com/trips/">Already invited? Open Frentrip</a>
   <nav><a href="blog/">Blog</a> · <a href="privacy/">Privacy policy</a> · <a href="terms/">Terms of Use</a> · <a href="delete-account/">Delete your account</a></nav>
+  <p class="legal">Google Play and the Google Play logo are trademarks of Google LLC.</p>
 </main>
 </body>
 </html>

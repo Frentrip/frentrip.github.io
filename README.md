@@ -68,6 +68,17 @@ for the last), rendered with the resvg version that folder's README names. Every
 page links all three in its head (the blog's through `scripts/build-blog.mjs`).
 When the app icon changes there, render and copy new versions here.
 
+## Store badge
+
+`assets/google-play-badge.png` is Google's official English "Get it on Google
+Play" badge, downloaded unmodified from
+https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png.
+Google's badge guidelines forbid changing it: do not crop its transparent
+padding (the required clear space), recolour it or add a border. To update it,
+download it again. Any page that shows it also carries the line "Google Play
+and the Google Play logo are trademarks of Google LLC." An App Store badge
+waits for the iPhone release.
+
 ## Generated pages
 
 Three pages are generated from markdown in Frentrip/frentrip3. Change the text

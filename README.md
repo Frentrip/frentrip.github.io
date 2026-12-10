@@ -37,6 +37,28 @@ plans an `apps/marketing` site): a static host cannot redirect.
 
 `robots.txt` is hand-written and points crawlers at `sitemap.xml`.
 
+## Colours
+
+Every page uses the app's default theme, light and dark, from
+`assets/tokens.css`: one `--color-<name>` variable per semantic colour in
+frentrip3's `packages/ui/src/tokens.ts` (`--color-canvas`, `--color-content`,
+`--color-muted`, `--color-border`, `--color-brand` and so on). Every page links
+it before its own `<style>` (the blog's through `scripts/build-blog.mjs`), and
+the styles use only those variables, never a colour of their own. The one
+exception is `#123e41` on the home page, the world map image's own teal, shown
+only while the image loads.
+
+`assets/tokens.css` is generated. Do not edit it here. Nothing copies a change
+across, so after a default-theme colour changes in frentrip3, regenerate it from
+a frentrip3 checkout and open a PR here:
+
+```sh
+pnpm --filter @frentrip/ui tokens --site <this checkout>/assets/tokens.css
+```
+
+Add `--check` to that command to see whether this repo is current: it fails when
+the file differs. A relative path is taken from where you run pnpm.
+
 ## Icons
 
 `favicon.ico` (16, 32 and 48 px), `assets/favicon.svg` and

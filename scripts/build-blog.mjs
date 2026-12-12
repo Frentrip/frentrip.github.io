@@ -334,7 +334,7 @@ ${END}
 </article>
 <section class="cta" aria-labelledby="cta-title">
   <h2 id="cta-title">Plan your next trip with Frentrip</h2>
-  <p>Plan trips with your friends, all in one place. Coming soon to iPhone and Android.</p>
+  <p>Plan trips with your friends, all in one place. Now in early access on Android in Canada, the US, the UK and New Zealand. iPhone coming soon.</p>
   <p><a href="/">Find out more about Frentrip</a></p>
 </section>
 ${related.length ? `<section class="more" aria-labelledby="more-title">

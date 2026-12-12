@@ -37,6 +37,19 @@ plans an `apps/marketing` site): a static host cannot redirect.
 
 `robots.txt` is hand-written and points crawlers at `sitemap.xml`.
 
+## 404 page
+
+`404.html` is hand-written. GitHub Pages serves it, with a 404 status, for any
+address that does not exist, at whatever depth (`/nope/deeper/`). So every
+local path in it (links, images, the stylesheet, any `url()` in its styles)
+must be root-absolute: start with `/`. A relative path would resolve against
+the mistyped address and break.
+
+It carries `<meta name="robots" content="noindex">` and has no canonical link
+or share tags. It is deliberately absent from `sitemap.xml` and from
+`OTHER_PAGES` in `scripts/build-blog.mjs`: do not add it. Its head, header and
+footer follow the blog's (`scripts/build-blog.mjs`); keep them in step by hand.
+
 ## Colours
 
 Every page uses the app's default theme, light and dark, from

@@ -10,6 +10,15 @@ old frentrip.github.io addresses redirect there; `CNAME` holds the domain).
 `blog/index.html`, and `sitemap.xml`. Do not edit those files by hand outside
 a post's text: the script rewrites everything else in them.
 
+It also writes the home page's "From the blog" box (the three newest posts),
+the lines between `<!-- latest posts: start -->` and
+`<!-- latest posts: end -->` in `index.html`. Keep both marker lines exactly
+as they are, unindented. The rest of `index.html` is hand-written, including
+its structured data (`Organization`, `WebSite` and `MobileApplication`, in a
+JSON-LD block in its head): keep its Organization's name and url the same as
+`ORGANIZATION` in the script, which the blog pages use, and add the App Store
+when the iPhone app ships.
+
 - **A post's text** lives in its own page, between the
   `<!-- post body: start -->` and `<!-- post body: end -->` lines (keep both
   exactly as they are, unindented). Use `<h2>` for its headings; the page's

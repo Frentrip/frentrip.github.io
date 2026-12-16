@@ -184,7 +184,6 @@ const STYLE = `<link rel="stylesheet" href="/assets/tokens.css">
   h1 { font-size:2rem; line-height:1.2; margin:0 0 .5rem; }
   a { color:var(--color-brand); }
   .lede { color:var(--color-muted); margin:0 0 1.5rem; }
-  .early { margin:0 0 2rem; padding:.75rem 1rem; background:var(--color-brand-subtle); border-left:4px solid var(--color-brand); border-radius:.25rem; font-size:.9375rem; }
   .crumbs ol { list-style:none; display:flex; flex-wrap:wrap; gap:.25rem; padding:0; margin:0 0 1.5rem; font-size:.875rem; color:var(--color-muted); }
   .crumbs li:not(:last-child)::after { content:"/"; margin-left:.25rem; }
   .category { margin:0 0 .25rem; color:var(--color-brand); font-size:.8125rem; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
@@ -243,9 +242,6 @@ ${extra}${STYLE}
   </a>
 </header>`;
 }
-
-const EARLY_ACCESS =
-  '<p class="early"><strong>Frentrip is in early access.</strong> Some features in these stories are still on the way.</p>';
 
 const FOOTER = `<footer>
   <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/privacy/">Privacy policy</a> · <a href="/terms/">Terms of Use</a> · <a href="/delete-account/">Delete your account</a>
@@ -327,7 +323,6 @@ ${jsonLd(graph)}
   <h1>${escapeHtml(post.title)}</h1>
   ${metaLine(post, minutes, { byline: true })}
 </header>
-${EARLY_ACCESS}
 ${START}
 ${body}
 ${END}
@@ -375,7 +370,6 @@ function indexPage(items) {
 <main>
 <h1>Blog</h1>
 <p class="lede">Stories and tips on planning trips with your friends.</p>
-${EARLY_ACCESS}
 <ul class="posts">
 ${items.map(({ post, words }) => card(post, readingMinutes(words), 'h2')).join('\n')}
 </ul>

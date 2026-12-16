@@ -6,12 +6,12 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<title>Frentrip</title>
-<meta name="description" content="Plan trips with your friends. Plan. Collaborate. Explore.">
+<title>Frentrip: plan group trips with friends</title>
+<meta name="description" content="Plan group trips with friends in one app: chat, vote in polls, build a shared itinerary and split expenses. Now in early access on Android.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Frentrip">
-<meta property="og:title" content="Frentrip">
-<meta property="og:description" content="Plan. Collaborate. Explore.">
+<meta property="og:title" content="Frentrip: plan group trips with friends">
+<meta property="og:description" content="Plan group trips with friends in one app: chat, vote in polls, build a shared itinerary and split expenses. Now in early access on Android.">
 <link rel="canonical" href="https://frentrip.com/">
 <meta property="og:url" content="https://frentrip.com/">
 <meta property="og:image" content="https://frentrip.com/assets/og-image.png">
@@ -19,6 +19,47 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Frentrip: plan trips with your friends">
 <meta name="twitter:card" content="summary_large_image">
+<!--
+  Structured data. The Organization matches ORGANIZATION in
+  scripts/build-blog.mjs (name and url), which the blog pages use. Add an App
+  Store link to sameAs and operatingSystem when the iPhone app ships.
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://frentrip.com/#organization",
+      "name": "Frentrip",
+      "url": "https://frentrip.com/",
+      "logo": "https://frentrip.com/assets/apple-touch-icon.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://frentrip.com/#website",
+      "name": "Frentrip",
+      "url": "https://frentrip.com/",
+      "description": "Plan group trips with friends in one app: chat, vote in polls, build a shared itinerary and split expenses. Now in early access on Android.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://frentrip.com/#organization" }
+    },
+    {
+      "@type": "MobileApplication",
+      "@id": "https://frentrip.com/#app",
+      "name": "Frentrip",
+      "description": "Plan group trips with friends in one app: chat, vote in polls, build a shared itinerary and split expenses. Now in early access on Android.",
+      "url": "https://frentrip.com/",
+      "operatingSystem": "Android",
+      "applicationCategory": "TravelApplication",
+      "installUrl": "https://play.google.com/store/apps/details?id=com.frentrip.app",
+      "sameAs": ["https://play.google.com/store/apps/details?id=com.frentrip.app"],
+      "image": "https://frentrip.com/assets/og-image.png",
+      "publisher": { "@id": "https://frentrip.com/#organization" }
+    }
+  ]
+}
+</script>
 <!--
   Looks like the app's sign-in screen: the world map (packages/ui/assets/world-map.png,
   under a 30% scrim like MapBackdrop), a card in the default theme's surface
@@ -30,12 +71,12 @@
 <link rel="stylesheet" href="assets/tokens.css">
 <style>
 *{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;min-height:100%;display:flex;align-items:center;justify-content:center;padding:1.5rem;
+html{height:100%}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;
   font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--color-content);
   background:#123e41 url(assets/world-map.png) center/cover no-repeat}
 body::before{content:"";position:fixed;inset:0;background:color-mix(in srgb,var(--color-scrim) 30%,transparent);pointer-events:none}
-main{position:relative;width:100%;max-width:24rem;background:var(--color-surface);border:1px solid var(--color-border);
+main,.latest{position:relative;width:100%;max-width:24rem;background:var(--color-surface);border:1px solid var(--color-border);
   border-radius:.5rem;padding:2rem 1.5rem;box-shadow:0 8px 24px rgb(0 0 0/.25);text-align:center}
 .banner{display:block;width:100%;max-width:15rem;height:auto;margin:0 auto}
 .brand{margin:0;font:inherit}
@@ -50,6 +91,13 @@ main{position:relative;width:100%;max-width:24rem;background:var(--color-surface
 .open:hover,.open:focus-visible{background:var(--color-surface-raised)}
 nav{margin-top:1.5rem;font-size:.8125rem;color:var(--color-muted)}
 a{color:var(--color-brand)}
+.latest{padding:1.25rem 1.5rem;text-align:left}
+.latest h2{margin:0 0 .5rem;font-size:1rem}
+.latest ul{list-style:none;margin:0;padding:0}
+.latest li{padding:.5rem 0;border-top:1px solid var(--color-border)}
+.latest li a{display:block;font-weight:600}
+.latest time{color:var(--color-muted);font-size:.8125rem}
+.latest .all{margin:.5rem 0 0;font-size:.875rem}
 </style>
 </head>
 <body>
@@ -79,5 +127,17 @@ a{color:var(--color-brand)}
   <nav><a href="blog/">Blog</a> · <a href="privacy/">Privacy policy</a> · <a href="terms/">Terms of Use</a> · <a href="delete-account/">Delete your account</a></nav>
   <p class="legal">Google Play and the Google Play logo are trademarks of Google LLC.</p>
 </main>
+<!-- latest posts: start -->
+<!-- Generated by scripts/build-blog.mjs from blog/posts.json: the newest posts. Do not edit between the "latest posts" lines; run: node scripts/build-blog.mjs -->
+<section class="latest" aria-labelledby="latest-title">
+  <h2 id="latest-title">From the blog</h2>
+  <ul>
+    <li><a href="blog/family-vacation-planner/">How We Organised a Family Holiday Together</a> <time datetime="2026-12-15">15 December 2026</time></li>
+    <li><a href="blog/digital-travel-diary/">How I Document My Travels Without Posting Everything on Social Media</a> <time datetime="2026-12-15">15 December 2026</time></li>
+    <li><a href="blog/claude-road-trip-planner/">How I used Claude to plan my road trip with Frentrip</a> <time datetime="2026-12-06">6 December 2026</time></li>
+  </ul>
+  <p class="all"><a href="blog/">All posts</a></p>
+</section>
+<!-- latest posts: end -->
 </body>
 </html>

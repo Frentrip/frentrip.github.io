@@ -1,6 +1,44 @@
 {
   "posts": [
     {
+      "slug": "family-vacation-planner",
+      "title": "How We Organised a Family Holiday Together",
+      "metaTitle": "How We Organised a Family Holiday Together | Frentrip",
+      "description": "Discover how Frentrip's family vacation planner makes choosing destinations, tracking bookings and organising activities together easier.",
+      "category": "Family Travel",
+      "keywords": [
+        "Family vacation planner",
+        "Family holiday planning app",
+        "family trip planner",
+        "Planning a family vacation",
+        "collaborative travel planning",
+        "family travel itinerary",
+        "organising family holidays",
+        "Mexico family vacation"
+      ],
+      "datePublished": "2026-12-15T09:00:00+00:00",
+      "dateModified": "2026-12-15T09:00:00+00:00"
+    },
+    {
+      "slug": "digital-travel-diary",
+      "title": "How I Document My Travels Without Posting Everything on Social Media",
+      "metaTitle": "Your Digital Travel Diary, Your Privacy | Frentrip",
+      "description": "Document your adventures with Frentrip's digital travel diary. Share travel highlights publicly, connect privately with friends and preserve personal memories.",
+      "category": "Travel Memories & Social Travel",
+      "keywords": [
+        "Digital travel diary",
+        "Private travel journal",
+        "travel diary app",
+        "Documenting travel memories",
+        "private travel sharing",
+        "digital travel journal",
+        "travel blogging app",
+        "travel photo diary"
+      ],
+      "datePublished": "2026-12-15T09:00:00+00:00",
+      "dateModified": "2026-12-15T09:00:00+00:00"
+    },
+    {
       "slug": "claude-road-trip-planner",
       "title": "How I used Claude to plan my road trip with Frentrip",
       "metaTitle": "Plan a Road Trip With Claude and Frentrip",
@@ -40,7 +78,7 @@
       "slug": "travel-tracking-app",
       "title": "How I Keep Track of the Countries I've Visited",
       "metaTitle": "Track the Countries You've Visited With Frentrip",
-      "description": "Frentrip tracks the countries and states you've visited on a map, with continents, national parks and travel awards planned. Relive your adventures by looking back on your past trips.",
+      "description": "Frentrip tracks the countries, states, continents and national parks you've visited, with travel awards to unlock. Relive your adventures by looking back on your past trips.",
       "category": "Travel Memories & Achievements",
       "keywords": [
         "Travel tracking app",
@@ -53,13 +91,13 @@
         "personal travel timeline"
       ],
       "datePublished": "2026-12-01T09:00:00+00:00",
-      "dateModified": "2026-12-06T09:00:00+00:00"
+      "dateModified": "2026-12-15T09:00:00+00:00"
     },
     {
       "slug": "travel-inspiration-from-friends",
       "title": "How I Found Travel Inspiration From My Friends",
       "metaTitle": "Find Travel Inspiration From Your Friends | Frentrip",
-      "description": "See which of your friends have been to a country on Frentrip's Frenmap and find travel inspiration from people you know, with friends' travel posts planned.",
+      "description": "See which of your friends have been to a country on Frentrip's Frenmap, explore their travel posts and find travel inspiration from people you know.",
       "category": "Travel Inspiration & Social Travel",
       "keywords": [
         "Travel inspiration app",
@@ -71,7 +109,7 @@
         "discover travel destinations"
       ],
       "datePublished": "2026-11-21T09:00:00+00:00",
-      "dateModified": "2026-12-07T09:00:00+00:00"
+      "dateModified": "2026-12-15T09:00:00+00:00"
     },
     {
       "slug": "travel-organiser-app",
@@ -89,7 +127,7 @@
         "organise travel bookings"
       ],
       "datePublished": "2026-11-12T09:00:00+00:00",
-      "dateModified": "2026-12-07T09:00:00+00:00"
+      "dateModified": "2026-12-15T09:00:00+00:00"
     },
     {
       "slug": "two-week-europe-itinerary-planner",
@@ -107,13 +145,13 @@
         "vacation itinerary builder"
       ],
       "datePublished": "2026-11-02T09:00:00+00:00",
-      "dateModified": "2026-12-03T09:00:00+00:00"
+      "dateModified": "2026-12-15T09:00:00+00:00"
     },
     {
       "slug": "travel-expense-splitting-app",
       "title": "How We Split Expenses on Our Friends' Holiday",
       "metaTitle": "How to Split Travel Expenses With Friends | Frentrip",
-      "description": "Easily split holiday expenses with friends using Frentrip's free expense tracker and integrated trip planning, with automatic payment reminders planned.",
+      "description": "Easily split holiday expenses with friends using Frentrip's free expense tracker, integrated trip planning and automatic payment reminders.",
       "category": "Travel Expenses",
       "keywords": [
         "Travel expense splitting app",
@@ -124,13 +162,13 @@
         "group trip expenses"
       ],
       "datePublished": "2026-10-23T09:00:00+00:00",
-      "dateModified": "2026-12-03T09:00:00+00:00"
+      "dateModified": "2026-12-15T09:00:00+00:00"
     },
     {
       "slug": "planning-a-trip-with-friends",
       "title": "How We Finally Got Everyone to Agree on a Holiday",
       "metaTitle": "How to Plan a Trip With Friends Without Stress | Frentrip",
-      "description": "Make planning a trip with friends easier with availability polls, ranked voting and accommodation polls in Frentrip, with automatic reminders planned.",
+      "description": "Make planning a trip with friends easier with availability polls, ranked voting, accommodation polls and automatic reminders from Frentrip.",
       "category": "Group Travel",
       "keywords": [
         "Planning a trip with friends",
@@ -141,13 +179,13 @@
         "collaborative trip planner"
       ],
       "datePublished": "2026-10-13T09:00:00+00:00",
-      "dateModified": "2026-12-03T09:00:00+00:00"
+      "dateModified": "2026-12-15T09:00:00+00:00"
     },
     {
       "slug": "solo-travel-planning-app",
       "title": "How I Planned a Solo Trip Without the Stress",
       "metaTitle": "How I Planned a Solo Trip Without Stress | Frentrip",
-      "description": "Discover how Frentrip simplifies solo travel with booking tracking, plus planned features: AI itineraries, identity verification and live check ins for family.",
+      "description": "Discover how Frentrip simplifies solo travel with AI itineraries, booking tracking, identity verification and live check ins for family.",
       "category": "Solo Travel",
       "keywords": [
         "Solo travel planning app",
@@ -158,7 +196,7 @@
         "best apps for solo travellers"
       ],
       "datePublished": "2026-10-03T09:00:00+00:00",
-      "dateModified": "2026-12-01T09:00:00+00:00"
+      "dateModified": "2026-12-15T09:00:00+00:00"
     }
   ]
 }

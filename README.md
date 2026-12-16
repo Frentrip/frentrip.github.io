@@ -74,6 +74,10 @@ tell when the drawing in `render-og.mjs` changed: after changing that, draw
 every card again. Text uses the fonts found on the machine (Inter, else
 Segoe UI, Helvetica or Arial), and each title is wrapped by measuring it, so
 it always fits; one too long to fit at the smallest size stops the script.
+Draw every card on the same machine: fonts differ between machines, so a
+card redrawn elsewhere can look unlike the rest, and the build cannot tell.
+The category line is not measured, so keep categories short (the longest
+today, 34 characters, fits easily; about 50 would run past the margin).
 
 ## 404 page
 

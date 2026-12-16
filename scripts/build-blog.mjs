@@ -17,16 +17,33 @@
 //   node scripts/build-blog.mjs --check   change nothing; exit 1 if a file
 //                                         differs from what it would write
 //
+// Each post's social preview card, blog/<slug>/og.png, is drawn by
+// scripts/render-og.mjs, not by this script. This one reads each card and
+// refuses (exit 2, writing nothing) when one is missing, not 1200x630, or was
+// drawn for another title or category; the post's og:image, twitter:image and
+// structured data then point at it, with a hash of its bytes in the URL so
+// apps that cache previews fetch a redrawn card.
+//
 // Node 18 or later, no dependencies. The output depends only on the files it
 // reads (never the clock), so running it twice changes nothing.
 
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://frentrip.com';
-const OG_IMAGE = `${SITE}/assets/og-image.png`;
+// The preview image for pages without their own: the blog listing.
+const OG_IMAGE = {
+  url: `${SITE}/assets/og-image.png`,
+  width: 1200,
+  height: 630,
+  alt: 'Frentrip: plan trips with your friends',
+};
+const CARD_WIDTH = 1200;
+const CARD_HEIGHT = 630;
+const CARD_STAMP = 'Frentrip card';
 const START = '<!-- post body: start -->';
 const END = '<!-- post body: end -->';
 const LATEST_START = '<!-- latest posts: start -->';
@@ -138,6 +155,53 @@ function readBody(slug) {
   return body;
 }
 
+// A post's card, blog/<slug>/og.png, as drawn by scripts/render-og.mjs. Reads
+// only the PNG's IHDR and its iTXt "Frentrip card" chunk (stored uncompressed),
+// so it needs no image library.
+function readCard(post) {
+  const path = `blog/${post.slug}/og.png`;
+  const redraw = `Run scripts/render-og.mjs (README, "Social preview images"), then this script`;
+  const file = join(ROOT, path);
+  if (!existsSync(file)) fail(`${path} does not exist. ${redraw}`);
+  const png = readFileSync(file);
+  const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (png.length < 33 || !png.subarray(0, 8).equals(SIGNATURE) || png.toString('latin1', 12, 16) !== 'IHDR') {
+    fail(`${path} is not a PNG. ${redraw}`);
+  }
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  if (width !== CARD_WIDTH || height !== CARD_HEIGHT) {
+    fail(`${path} is ${width}x${height}, not ${CARD_WIDTH}x${CARD_HEIGHT}. ${redraw}`);
+  }
+  let drawnFor;
+  for (let at = 8; at + 12 <= png.length; ) {
+    const length = png.readUInt32BE(at);
+    const type = png.toString('latin1', at + 4, at + 8);
+    if (at + 12 + length > png.length) break;
+    const data = png.subarray(at + 8, at + 8 + length);
+    const keyEnd = data.indexOf(0);
+    if (type === 'iTXt' && keyEnd >= 0 && data.toString('latin1', 0, keyEnd) === CARD_STAMP && data[keyEnd + 1] === 0) {
+      // keyword NUL, compression flag, method, language NUL, translated keyword NUL, text
+      const langEnd = data.indexOf(0, keyEnd + 3);
+      const transEnd = langEnd < 0 ? -1 : data.indexOf(0, langEnd + 1);
+      if (transEnd >= 0) drawnFor = data.subarray(transEnd + 1).toString('utf8');
+    }
+    if (type === 'IEND') break;
+    at += 12 + length;
+  }
+  const expected = JSON.stringify({ title: post.title, category: post.category });
+  if (drawnFor !== expected) {
+    fail(`${path} was not drawn for this post's title and category in blog/posts.json. ${redraw}`);
+  }
+  const version = createHash('sha256').update(png).digest('hex').slice(0, 8);
+  return {
+    url: `${SITE}/${path}?v=${version}`,
+    width,
+    height,
+    alt: `Frentrip blog: ${post.title}`,
+  };
+}
+
 function checkNoStrayPages(posts) {
   const listed = new Set(posts.map((p) => p.slug));
   const dirs = readdirSync(join(ROOT, 'blog'), { withFileTypes: true }).filter((d) => d.isDirectory());
@@ -212,7 +276,9 @@ const STYLE = `<link rel="stylesheet" href="/assets/tokens.css">
   footer { max-width:44rem; margin:0 auto; padding:0 1rem 2.5rem; font-size:.875rem; color:var(--color-muted); }
 </style>`;
 
-function head({ title, description, url, type, extra = '' }) {
+// `image` is the page's preview image; posts, which have their own, also name
+// it for X (twitter:image) so it can carry alt text there.
+function head({ title, description, url, type, image = OG_IMAGE, twitterImage = false, extra = '' }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -231,12 +297,14 @@ function head({ title, description, url, type, extra = '' }) {
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${OG_IMAGE}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Frentrip: plan trips with your friends">
+<meta property="og:image" content="${image.url}">
+<meta property="og:image:width" content="${image.width}">
+<meta property="og:image:height" content="${image.height}">
+<meta property="og:image:alt" content="${escapeHtml(image.alt)}">
 <meta name="twitter:card" content="summary_large_image">
-${extra}${STYLE}
+${twitterImage ? `<meta name="twitter:image" content="${image.url}">
+<meta name="twitter:image:alt" content="${escapeHtml(image.alt)}">
+` : ''}${extra}${STYLE}
 </head>
 <body>
 <header class="site">
@@ -275,7 +343,7 @@ function card(post, minutes, heading) {
 
 // --- Pages -----------------------------------------------------------------
 
-function postPage(post, body, words, related) {
+function postPage(post, body, words, image, related) {
   const url = postUrl(post.slug);
   const minutes = readingMinutes(words);
   const graph = {
@@ -288,7 +356,7 @@ function postPage(post, body, words, related) {
         description: post.description,
         url,
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-        image: [OG_IMAGE],
+        image: { '@type': 'ImageObject', url: image.url, width: image.width, height: image.height },
         datePublished: post.datePublished,
         dateModified: post.dateModified,
         author: ORGANIZATION,
@@ -314,7 +382,7 @@ function postPage(post, body, words, related) {
 <meta property="article:section" content="${escapeHtml(post.category)}">
 ${jsonLd(graph)}
 `;
-  return `${head({ title: post.metaTitle, description: post.description, url, type: 'article', extra })}
+  return `${head({ title: post.metaTitle, description: post.description, url, type: 'article', image, twitterImage: true, extra })}
 <main>
 <nav class="crumbs" aria-label="Breadcrumb">
   <ol>
@@ -437,7 +505,7 @@ const posts = readPosts();
 checkNoStrayPages(posts);
 const items = posts.map((post) => {
   const body = readBody(post.slug);
-  return { post, body, words: wordCount(body) };
+  return { post, body, words: wordCount(body), image: readCard(post) };
 });
 
 // Build every file before writing any, so a bad input changes nothing.
@@ -447,7 +515,7 @@ items.forEach((item, i) => {
   const related = [1, 2, 3]
     .slice(0, items.length - 1)
     .map((n) => items[(i + n) % items.length]);
-  outputs.set(`blog/${item.post.slug}/index.html`, postPage(item.post, item.body, item.words, related));
+  outputs.set(`blog/${item.post.slug}/index.html`, postPage(item.post, item.body, item.words, item.image, related));
 });
 outputs.set('blog/index.html', indexPage(items));
 outputs.set('sitemap.xml', sitemap(items));

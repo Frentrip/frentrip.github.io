@@ -29,10 +29,12 @@ when the iPhone app ships.
   and move `dateModified` when the text changes, since the sitemap and the
   structured data report it. The first seven posts (#32) were deliberately
   given spread-out dates rather than their go-live day (owner, 2026-12-01).
+  A post's social preview card shows its title and category: after changing
+  either, redraw its card (below) before building.
 - **To add a post**: add its entry to `posts.json`, create
   `blog/<slug>/index.html` holding just the two marker lines with the text
-  between them, run `node scripts/build-blog.mjs`, and commit every file it
-  changes.
+  between them, draw its card (below), run `node scripts/build-blog.mjs`, and
+  commit every file the two scripts change, `og.png` included.
 - **To check** that the committed files match the script, run
   `node scripts/build-blog.mjs --check`. This repo has no CI, so nothing runs
   it for you.
@@ -45,6 +47,37 @@ engines once published. Keep them when the site moves (frentrip3's roadmap
 plans an `apps/marketing` site): a static host cannot redirect.
 
 `robots.txt` is hand-written and points crawlers at `sitemap.xml`.
+
+### Social preview images
+
+Each post has its own link-preview card, `blog/<slug>/og.png` (1200x630: the
+post's category and title over the brand background, with the app icon). The
+post's `og:image`, `twitter:image` and structured data `image` point at it,
+with `?v=` and a hash of the file, so apps that cache previews fetch a
+redrawn card. Every other page keeps the generic `assets/og-image.png`.
+
+`scripts/render-og.mjs` draws the cards with resvg (@resvg/resvg-js 2.6.2,
+Node 20.15+). It is not a dependency of this repo: install it in a scratch
+folder and run the script from there. It takes a few minutes for every
+post, or name the slugs to draw only those:
+
+```sh
+mkdir -p /tmp/og-render && cd /tmp/og-render
+npm init -y && npm install @resvg/resvg-js@2.6.2
+node <repo>/scripts/render-og.mjs [slug ...]
+```
+
+Each card records the title and category it was drawn for, and
+`build-blog.mjs` refuses to build (exit 2, writing nothing) when a post's card
+is missing, the wrong size, or drawn for another title or category. It cannot
+tell when the drawing in `render-og.mjs` changed: after changing that, draw
+every card again. Text uses the fonts found on the machine (Inter, else
+Segoe UI, Helvetica or Arial), and each title is wrapped by measuring it, so
+it always fits; one too long to fit at the smallest size stops the script.
+Draw every card on the same machine: fonts differ between machines, so a
+card redrawn elsewhere can look unlike the rest, and the build cannot tell.
+The category line is not measured, so keep categories short (the longest
+today, 34 characters, fits easily; about 50 would run past the margin).
 
 ## 404 page
 
@@ -88,7 +121,10 @@ the file differs. A relative path is taken from where you run pnpm.
 `apps/mobile/assets/icon-source/` (`icon-small.svg` for the first two, `icon.svg`
 for the last), rendered with the resvg version that folder's README names. Every
 page links all three in its head (the blog's through `scripts/build-blog.mjs`).
-When the app icon changes there, render and copy new versions here.
+When the app icon changes there, render and copy new versions here. The blog's
+preview cards also draw the icon, from a copy of that folder's `icon-tile.svg`
+in `scripts/render-og.mjs`: update the copy there and draw every card again
+("Social preview images").
 
 ## Store badge
 

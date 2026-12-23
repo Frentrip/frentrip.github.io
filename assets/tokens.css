@@ -8,6 +8,7 @@
 :root {
   color-scheme: light dark;
   --color-canvas: rgb(255, 255, 255);
+  --color-page: rgb(241, 243, 244);
   --color-surface: rgb(255, 255, 255);
   --color-surface-raised: rgb(241, 243, 244);
   --color-surface-sunken: rgb(232, 234, 237);
@@ -46,11 +47,31 @@
   --color-chart-3: rgb(46, 139, 58);
   --color-chart-4: rgb(142, 54, 196);
   --color-chart-5: rgb(214, 40, 124);
+  --color-stop-mist: rgb(227, 235, 243);
+  --color-stop-mist-ink: rgb(61, 81, 103);
+  --color-stop-mist-ring: rgb(94, 138, 206);
+  --color-stop-apricot: rgb(251, 235, 223);
+  --color-stop-apricot-ink: rgb(92, 74, 62);
+  --color-stop-apricot-ring: rgb(217, 106, 45);
+  --color-stop-sage: rgb(230, 237, 223);
+  --color-stop-sage-ink: rgb(68, 85, 60);
+  --color-stop-sage-ring: rgb(98, 150, 105);
+  --color-stop-blush: rgb(248, 228, 225);
+  --color-stop-blush-ink: rgb(106, 64, 59);
+  --color-stop-blush-ring: rgb(206, 109, 106);
+  --color-stop-lilac: rgb(238, 231, 243);
+  --color-stop-lilac-ink: rgb(81, 70, 106);
+  --color-stop-lilac-ring: rgb(151, 124, 197);
+  --color-stop-honey: rgb(247, 237, 211);
+  --color-stop-honey-ink: rgb(94, 75, 38);
+  --color-stop-honey-ring: rgb(173, 138, 30);
+  --color-on-stop: rgb(32, 33, 36);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --color-canvas: rgb(32, 33, 36);
+    --color-page: rgb(23, 24, 26);
     --color-surface: rgb(41, 42, 45);
     --color-surface-raised: rgb(53, 54, 58);
     --color-surface-sunken: rgb(60, 64, 67);
@@ -89,5 +110,24 @@
     --color-chart-3: rgb(120, 205, 120);
     --color-chart-4: rgb(200, 140, 255);
     --color-chart-5: rgb(255, 128, 180);
+    --color-stop-mist: rgb(45, 60, 85);
+    --color-stop-mist-ink: rgb(227, 235, 243);
+    --color-stop-mist-ring: rgb(94, 138, 206);
+    --color-stop-apricot: rgb(87, 49, 30);
+    --color-stop-apricot-ink: rgb(251, 235, 223);
+    --color-stop-apricot-ring: rgb(217, 106, 45);
+    --color-stop-sage: rgb(47, 64, 50);
+    --color-stop-sage-ink: rgb(230, 237, 223);
+    --color-stop-sage-ring: rgb(98, 150, 105);
+    --color-stop-blush: rgb(83, 50, 51);
+    --color-stop-blush-ink: rgb(248, 228, 225);
+    --color-stop-blush-ring: rgb(206, 109, 106);
+    --color-stop-lilac: rgb(65, 55, 82);
+    --color-stop-lilac-ink: rgb(238, 231, 243);
+    --color-stop-lilac-ring: rgb(151, 124, 197);
+    --color-stop-honey: rgb(72, 60, 25);
+    --color-stop-honey-ink: rgb(247, 237, 211);
+    --color-stop-honey-ring: rgb(173, 138, 30);
+    --color-on-stop: rgb(32, 33, 36);
   }
 }

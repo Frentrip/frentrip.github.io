@@ -92,6 +92,18 @@ or share tags. It is deliberately absent from `sitemap.xml` and from
 `OTHER_PAGES` in `scripts/build-blog.mjs`: do not add it. Its head, header and
 footer follow the blog's (`scripts/build-blog.mjs`); keep them in step by hand.
 
+## Home's rules
+
+`home-rules/index.html` (https://frentrip.com/home-rules/) is hand-written. It
+says in plain words how the app's Home picks posts, and every sentence on it is
+a public promise. The rules come from frentrip3's
+`docs/decisions/0023-home-tab.md`, section 2: when they change, change this
+page and publish it before the app change ships. The blog post
+`blog/social-media-that-doesnt-suck/` repeats some of them, so check it too.
+Do not add a promise about ads or payment: the owner chose to say nothing
+about money there (2026-12-26). Its header and footer follow the blog's
+(`scripts/build-blog.mjs`); keep them in step by hand.
+
 ## Colours
 
 Every page uses the app's default theme, light and dark, from

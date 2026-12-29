@@ -105,6 +105,20 @@ Do not add a promise about ads or payment: the owner chose to say nothing
 about money there (2026-12-26). Its header and footer follow the blog's
 (`scripts/build-blog.mjs`); keep them in step by hand.
 
+## Small screens and large text
+
+Every page must fit a 320px wide screen with the browser's text size doubled,
+without scrolling sideways, and work with the keyboard. So sizes are in `rem`,
+long words may break, and only a table scrolls, inside itself. After changing a
+style or adding a page, run:
+
+```sh
+node scripts/check-layout.mjs
+```
+
+It opens every page in Chrome (about half a minute) and needs Node 22 or later
+and no packages. If it does not find Chrome or Chromium, give its path in `CHROME`.
+
 ## Colours
 
 Every page uses the app's default theme, light and dark, from

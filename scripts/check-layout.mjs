@@ -1,0 +1,249 @@
+// Checks every page at 320 CSS pixels wide, with the browser's text size at its
+// default (16px) and doubled (32px), as someone who needs large text sees it:
+//
+// - the text follows the browser's size;
+// - the page never scrolls sideways (a wide table scrolls inside itself);
+// - Tab reaches every link, in order, each on screen with a visible outline;
+// - a table that scrolls can be scrolled with the keyboard.
+//
+//   node scripts/check-layout.mjs
+//
+// Exit 1: a page fails. Exit 2: it could not check. Needs Node 22+ and Chrome or
+// Chromium (its path in CHROME, if it is not found), and no packages. It serves
+// this checkout itself and visits nothing else.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const WIDTH = 320;
+const TEXT_SIZES = [16, 32];
+
+// Every page in the sitemap, which build-blog.mjs keeps complete, and the 404
+// page at an address several levels deep, as GitHub Pages serves it.
+const PAGES = [
+  ...readFileSync(join(ROOT, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g),
+].map((m) => new URL(m[1]).pathname);
+PAGES.push('/no/such/page/');
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+};
+
+const server = createServer((req, res) => {
+  let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  if (path.endsWith('/')) path += 'index.html';
+  let file = join(ROOT, path);
+  const found = existsSync(file) && statSync(file).isFile();
+  if (!found) file = join(ROOT, '404.html');
+  res.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(file)] ?? 'text/plain' });
+  res.end(readFileSync(file));
+});
+
+// --- Chrome, over its debugging port ---------------------------------------
+
+const CANDIDATES = [
+  process.env.CHROME,
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+];
+
+async function startChrome(profile) {
+  const path = CANDIDATES.find((c) => c && existsSync(c));
+  if (!path) throw new Error('No Chrome found. Set CHROME to its path.');
+  const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`];
+  args.push('--no-first-run', '--disable-background-networking', '--disable-component-update');
+  // Chrome refuses its sandbox to root, which is what a container often runs as.
+  if (process.getuid?.() === 0) args.push('--no-sandbox');
+  const chrome = spawn(path, [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const address = await new Promise((resolve, reject) => {
+    let log = '';
+    const timer = setTimeout(() => reject(new Error(`Chrome did not start.\n${log}`)), 30000);
+    chrome.stderr.on('data', (data) => {
+      log += data;
+      const found = /DevTools listening on (ws:\S+)/.exec(log);
+      if (found) {
+        clearTimeout(timer);
+        resolve(found[1]);
+      }
+    });
+    chrome.on('error', reject);
+    chrome.on('exit', () => reject(new Error(`Chrome stopped.\n${log}`)));
+  });
+  return { chrome, address };
+}
+
+async function connect(address) {
+  const socket = new WebSocket(address);
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = () => reject(new Error('Could not connect to Chrome.'));
+  });
+  let last = 0;
+  const waiting = new Map();
+  socket.onmessage = ({ data }) => {
+    const { id, result, error } = JSON.parse(data);
+    const call = waiting.get(id);
+    if (!call) return;
+    waiting.delete(id);
+    if (error) call.reject(new Error(error.message));
+    else call.resolve(result);
+  };
+  socket.onclose = () => {
+    for (const call of waiting.values()) call.reject(new Error('Chrome went away.'));
+  };
+  return (method, params = {}, sessionId) =>
+    new Promise((resolve, reject) => {
+      const id = ++last;
+      waiting.set(id, { resolve, reject });
+      socket.send(JSON.stringify({ id, method, params, sessionId }));
+    });
+}
+
+// --- The checks ------------------------------------------------------------
+
+/** Runs in the page: the links that are drawn, in order. Tab must meet each. */
+const LINKS = `[...document.querySelectorAll('a[href]')].filter((a) => a.getClientRects().length)`;
+
+/** Runs in the page: what has the focus. A link is named by its place in LINKS. */
+const FOCUSED = `(() => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const box = el.getClientRects()[0];
+  const style = getComputedStyle(el);
+  return {
+    link: ${LINKS}.indexOf(el),
+    table: [...document.querySelectorAll('table')].indexOf(el),
+    text: (el.textContent.trim() || el.getAttribute('aria-label') || '').slice(0, 40),
+    outlined: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
+    onScreen: !!box && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth,
+  };
+})()`;
+
+/** Runs in the page: which tables are wider than their own box. */
+const WIDE_TABLES = `[...document.querySelectorAll('table')]
+  .flatMap((t, i) => (t.scrollWidth > t.clientWidth ? [i] : []))`;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function checkPage(page, path, base, size) {
+  const problems = [];
+  const run = async (expression) => {
+    const { result, exceptionDetails } = await page('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (exceptionDetails) throw new Error(`${path}: ${exceptionDetails.text}`);
+    return result.value;
+  };
+  const press = async (key, code) => {
+    const event = { key, code: key, windowsVirtualKeyCode: code };
+    await page('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...event });
+    await page('Input.dispatchKeyEvent', { type: 'keyUp', ...event });
+  };
+
+  const { errorText } = await page('Page.navigate', { url: base + path });
+  if (errorText) throw new Error(`${path}: ${errorText}`);
+  await run(
+    `new Promise((done) => {
+      if (document.readyState === 'complete') done(); else addEventListener('load', () => done());
+    })`,
+  );
+  if ((await run('location.pathname')) !== path) throw new Error(`${path}: did not open`);
+
+  const text = await run('parseFloat(getComputedStyle(document.body).fontSize)');
+  if (text !== size) problems.push(`has text fixed at ${text}px`);
+
+  const width = await run('document.documentElement.scrollWidth');
+  if (width > WIDTH) problems.push(`is ${width}px wide`);
+
+  const links = await run(`${LINKS}.length`);
+  const wide = new Set(await run(WIDE_TABLES));
+  let next = 0;
+  // Past every link and table once, with room to spare; Tab then leaves the page.
+  for (let i = 0; i < links + wide.size + 5 && (next < links || wide.size); i++) {
+    await press('Tab', 9);
+    const at = await run(FOCUSED);
+    if (!at) break;
+    if (at.table >= 0 && wide.delete(at.table)) {
+      await press('ArrowRight', 39);
+      const scrolled = `document.activeElement.scrollLeft > 0`;
+      let moved = false;
+      for (let t = 0; t < 40 && !moved; t++) {
+        moved = await run(scrolled);
+        if (!moved) await sleep(50);
+      }
+      if (!moved) problems.push(`table ${at.table + 1} does not scroll with the arrow keys`);
+    }
+    if (at.link < 0) continue;
+    if (at.link !== next) problems.push(`Tab reached "${at.text}" out of order`);
+    next = at.link + 1;
+    if (!at.outlined) problems.push(`"${at.text}" has no outline when focused`);
+    if (!at.onScreen) problems.push(`"${at.text}" is off screen when focused`);
+  }
+  if (next < links) problems.push(`Tab reached ${next} of ${links} links`);
+  for (const table of wide) problems.push(`Tab does not reach table ${table + 1}, which scrolls`);
+  return problems;
+}
+
+const profile = mkdtempSync(join(tmpdir(), 'check-layout-'));
+let chrome;
+let send;
+let failed = 0;
+try {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const started = await startChrome(profile);
+  chrome = started.chrome;
+  send = await connect(started.address);
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  const page = (method, params) => send(method, params, sessionId);
+  await page('Emulation.setDeviceMetricsOverride', {
+    width: WIDTH,
+    height: 640,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  for (const size of TEXT_SIZES) {
+    // The browser's own setting, so a size fixed in px stays small and shows.
+    await page('Page.setFontSizes', { fontSizes: { standard: size } });
+    for (const path of PAGES) {
+      for (const problem of await checkPage(page, path, base, size)) {
+        console.error(`${path} at ${size}px text: ${problem}`);
+        failed++;
+      }
+    }
+  }
+  if (!failed) console.log(`check-layout: all ${PAGES.length} pages fit at ${WIDTH}px`);
+} catch (error) {
+  console.error(`check-layout: ${error.message}`);
+  process.exitCode = 2;
+} finally {
+  if (chrome) {
+    const gone = new Promise((resolve) => chrome.once('exit', resolve));
+    // Asked to close, Chrome stops its helpers first, which still write here.
+    await send?.('Browser.close').catch(() => undefined);
+    const timer = setTimeout(() => chrome.kill('SIGKILL'), 5000);
+    await gone;
+    clearTimeout(timer);
+  }
+  server.close();
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch {
+    // A leftover folder in the temp directory does not change the result.
+  }
+}
+if (failed && !process.exitCode) process.exitCode = 1;

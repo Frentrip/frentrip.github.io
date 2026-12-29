@@ -36,8 +36,7 @@ when the iPhone app ships.
   between them, draw its card (below), run `node scripts/build-blog.mjs`, and
   commit every file the two scripts change, `og.png` included.
 - **To check** that the committed files match the script, run
-  `node scripts/build-blog.mjs --check`. This repo has no CI, so nothing runs
-  it for you.
+  `node scripts/build-blog.mjs --check` ("Checks", below, runs it on every PR).
 
 The posts so far come from the "SEO Blogs" folder in Google Drive; each doc's
 "SEO information" table gives the slug, meta title, description and keywords.
@@ -78,6 +77,21 @@ Draw every card on the same machine: fonts differ between machines, so a
 card redrawn elsewhere can look unlike the rest, and the build cannot tell.
 The category line is not measured, so keep categories short (the longest
 today, 34 characters, fits easily; about 50 would run past the margin).
+
+## Checks
+
+`.github/workflows/checks.yml` runs these on every PR, and on `main`. They need
+no packages, so run them yourself first:
+
+```sh
+node scripts/build-blog.mjs --check   # the generated blog files are up to date
+node scripts/check-links.mjs          # every link, image, share and sitemap address on frentrip.com exists
+node scripts/check-layout.mjs         # "Small screens and large text", below
+```
+
+Nothing here visits another site, so a dead link to one is not found. GitHub
+Pages publishes `main` whatever the checks say: only the branch rule on `main`
+that requires "Site checks" stops a PR that fails them.
 
 ## 404 page
 

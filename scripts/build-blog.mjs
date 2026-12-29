@@ -56,7 +56,7 @@ const GENERATED =
 // Pages outside the blog that belong in the sitemap. No lastmod for these:
 // the legal pages change without this script running, so a date here would
 // go stale (and Google ignores lastmod once it proves unreliable).
-const OTHER_PAGES = ['/', '/privacy/', '/terms/', '/delete-account/'];
+const OTHER_PAGES = ['/', '/home-rules/', '/privacy/', '/terms/', '/delete-account/'];
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',

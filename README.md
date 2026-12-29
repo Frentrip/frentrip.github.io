@@ -97,7 +97,8 @@ footer follow the blog's (`scripts/build-blog.mjs`); keep them in step by hand.
 `home-rules/index.html` (https://frentrip.com/home-rules/) is hand-written. It
 says in plain words how the app's Home picks posts, and every sentence on it is
 a public promise. The rules come from frentrip3's
-`docs/decisions/0023-home-tab.md`, section 2: when they change, change this
+`docs/decisions/0023-home-tab.md`, section 2, and, for wrap-ups and blog
+entries, `docs/decisions/0034-wrap-ups.md`, D14: when they change, change this
 page and publish it before the app change ships. The blog post
 `blog/social-media-that-doesnt-suck/` repeats some of them, so check it too.
 Do not add a promise about ads or payment: the owner chose to say nothing

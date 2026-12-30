@@ -118,6 +118,9 @@ node scripts/check-layout.mjs
 
 It opens every page in Chrome (about half a minute) and needs Node 22 or later
 and no packages. If it does not find Chrome or Chromium, give its path in `CHROME`.
+On Linux it measures with DejaVu Sans, a wide font, whatever else is installed
+(`fonts-dejavu-core` on Debian and Ubuntu). It does not see text cut off inside
+its own box, or a fixed text size anywhere but on `body`: look for those yourself.
 
 ## Colours
 

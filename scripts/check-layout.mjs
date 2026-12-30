@@ -8,11 +8,18 @@
 //
 //   node scripts/check-layout.mjs
 //
-// Exit 1: a page fails. Exit 2: it could not check. Needs Node 22+ and Chrome or
-// Chromium (its path in CHROME, if it is not found), and no packages. It serves
-// this checkout itself and visits nothing else.
+// It does not see text cut off inside its own box, or a fixed text size anywhere
+// but on the page's main text (`body`): look for those yourself.
+//
+// On Linux it uses one font, DejaVu Sans, so the result does not change with the
+// fonts installed. It is wide, so a page that fits in it fits in most.
+//
+// Exit 1: a page fails. Exit 2: it could not check. Needs Node 22+, Chrome or
+// Chromium (its path in CHROME, if it is not found) and, on Linux, DejaVu Sans
+// (fonts-dejavu-core on Debian and Ubuntu), but no packages. It serves this
+// checkout itself and visits nothing else.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
@@ -50,7 +57,6 @@ const server = createServer((req, res) => {
 // --- Chrome, over its debugging port ---------------------------------------
 
 const CANDIDATES = [
-  process.env.CHROME,
   '/usr/bin/google-chrome',
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
@@ -58,28 +64,55 @@ const CANDIDATES = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
 ];
 
+const LINUX = process.platform === 'linux';
+
+/** Fontconfig settings that hide every font but DejaVu Sans. */
+const ONE_FONT = `<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+  <selectfont>
+    <acceptfont>
+      <pattern><patelt name="family"><string>DejaVu Sans</string></patelt></pattern>
+    </acceptfont>
+    <rejectfont>
+      <pattern><patelt name="scalable"><bool>true</bool></patelt></pattern>
+      <pattern><patelt name="scalable"><bool>false</bool></patelt></pattern>
+    </rejectfont>
+  </selectfont>
+</fontconfig>`;
+
 async function startChrome(profile) {
-  const path = CANDIDATES.find((c) => c && existsSync(c));
+  const path = process.env.CHROME || CANDIDATES.find((c) => existsSync(c));
   if (!path) throw new Error('No Chrome found. Set CHROME to its path.');
+  if (!existsSync(path)) throw new Error(`No Chrome at ${path}, the path in CHROME.`);
   const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`];
   args.push('--no-first-run', '--disable-background-networking', '--disable-component-update');
   // Chrome refuses its sandbox to root, which is what a container often runs as.
   if (process.getuid?.() === 0) args.push('--no-sandbox');
-  const chrome = spawn(path, [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const env = { ...process.env };
+  if (LINUX) {
+    env.FONTCONFIG_FILE = join(profile, 'fonts.conf');
+    writeFileSync(env.FONTCONFIG_FILE, ONE_FONT);
+  }
+  const chrome = spawn(path, [...args, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], env });
+  let timer;
   const address = await new Promise((resolve, reject) => {
     let log = '';
-    const timer = setTimeout(() => reject(new Error(`Chrome did not start.\n${log}`)), 30000);
+    timer = setTimeout(() => reject(new Error(`Chrome did not start.\n${log}`)), 30000);
     chrome.stderr.on('data', (data) => {
       log += data;
       const found = /DevTools listening on (ws:\S+)/.exec(log);
-      if (found) {
-        clearTimeout(timer);
-        resolve(found[1]);
-      }
+      if (found) resolve(found[1]);
     });
     chrome.on('error', reject);
     chrome.on('exit', () => reject(new Error(`Chrome stopped.\n${log}`)));
-  });
+  })
+    .catch((error) => {
+      chrome.kill('SIGKILL');
+      throw error;
+    })
+    .finally(() => clearTimeout(timer));
   return { chrome, address };
 }
 
@@ -104,6 +137,8 @@ async function connect(address) {
   };
   return (method, params = {}, sessionId) =>
     new Promise((resolve, reject) => {
+      // Nothing answers on a closed connection.
+      if (socket.readyState !== WebSocket.OPEN) return reject(new Error('Chrome went away.'));
       const id = ++last;
       waiting.set(id, { resolve, reject });
       socket.send(JSON.stringify({ id, method, params, sessionId }));
@@ -135,6 +170,16 @@ const WIDE_TABLES = `[...document.querySelectorAll('table')]
   .flatMap((t, i) => (t.scrollWidth > t.clientWidth ? [i] : []))`;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Without DejaVu Sans, Chrome would use another font, or none, and say nothing. */
+async function checkFont(page) {
+  const { result } = await page('Runtime.evaluate', {
+    expression: `new FontFace('x', 'local("DejaVu Sans")').load().then(() => true, () => false)`,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (!result.value) throw new Error('No DejaVu Sans font found. Install fonts-dejavu-core.');
+}
 
 async function checkPage(page, path, base, size) {
   const problems = [];
@@ -216,6 +261,7 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
+  if (LINUX) await checkFont(page);
   for (const size of TEXT_SIZES) {
     // The browser's own setting, so a size fixed in px stays small and shows.
     await page('Page.setFontSizes', { fontSizes: { standard: size } });
@@ -231,11 +277,12 @@ try {
   console.error(`check-layout: ${error.message}`);
   process.exitCode = 2;
 } finally {
-  if (chrome) {
+  // Still running: one that has already stopped sends no second 'exit'.
+  if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
     const gone = new Promise((resolve) => chrome.once('exit', resolve));
     // Asked to close, Chrome stops its helpers first, which still write here.
-    await send?.('Browser.close').catch(() => undefined);
     const timer = setTimeout(() => chrome.kill('SIGKILL'), 5000);
+    send?.('Browser.close').catch(() => undefined);
     await gone;
     clearTimeout(timer);
   }

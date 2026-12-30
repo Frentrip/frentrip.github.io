@@ -36,10 +36,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: node scripts/check-links.mjs
 
-      # The font the next step measures with, whatever the runner's image holds.
-      - name: Install DejaVu Sans
+      # The font the next step measures with. Skipped when the runner has it, so
+      # a package server that is down can't fail a good PR.
+      - name: Install DejaVu Sans if missing
         if: ${{ !cancelled() }}
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+        run: |
+          fc-list | grep -q DejaVuSans.ttf ||
+            (sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core)
 
       # Chrome comes with the runner's image.
       - name: Pages fit a small screen with large text

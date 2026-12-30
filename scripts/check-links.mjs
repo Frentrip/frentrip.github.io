@@ -26,6 +26,11 @@ const read = (file) => readFileSync(join(ROOT, file), 'utf8');
 const unescape = (text) =>
   text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
+/** These attributes, in any case, their value in either quotes or none. */
+const attributes = (names) =>
+  new RegExp(`\\s(${names})\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'gi');
+const valueOf = (match) => unescape(match[2] ?? match[3] ?? match[4]);
+
 const problems = [];
 let checked = 0;
 
@@ -50,11 +55,16 @@ function check(file, address, base) {
   checked++;
   if (target === '' || target.endsWith('/')) target += 'index.html';
   const path = join(ROOT, target);
+  if (existsSync(join(path, 'index.html'))) {
+    problems.push(`${file}: "${address}" is a page: add the trailing slash`);
+    return;
+  }
   if (!existsSync(path) || !statSync(path).isFile()) {
     problems.push(`${file}: "${address}" does not exist`);
     return;
   }
-  if (part && target.endsWith('.html') && !ids(target).has(part)) {
+  // `#top` is the top of any page.
+  if (part && part.toLowerCase() !== 'top' && target.endsWith('.html') && !ids(target).has(part)) {
     problems.push(`${file}: "${address}" names no part of that page`);
   }
 }
@@ -62,8 +72,8 @@ function check(file, address, base) {
 const idsOf = new Map();
 function ids(file) {
   if (!idsOf.has(file)) {
-    const found = read(file).matchAll(/\sid="([^"]+)"/g);
-    idsOf.set(file, new Set([...found].map((m) => unescape(m[1]))));
+    const found = [...read(file).matchAll(attributes('id'))];
+    idsOf.set(file, new Set(found.map(valueOf)));
   }
   return idsOf.get(file);
 }
@@ -80,8 +90,9 @@ for (const file of filesEnding('.html')) {
   const place = file === '404.html' ? 'no/such/page/' : file.replace(/(^|\/)index\.html$/, '$1');
   const base = `${SITE}/${place}`;
   const html = read(file).replace(/<!--[\s\S]*?-->/g, '');
-  for (const [, name, quoted] of html.matchAll(/\s(href|src|srcset|content)="([^"]*)"/g)) {
-    const value = unescape(quoted);
+  for (const match of html.matchAll(attributes('href|src|srcset|poster|content'))) {
+    const name = match[1].toLowerCase();
+    const value = valueOf(match);
     if (name === 'srcset') {
       for (const image of value.split(',')) check(file, image.trim().split(/\s+/)[0], base);
     } else if (name !== 'content') {

@@ -36,6 +36,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: node scripts/check-links.mjs
 
+      # The font the next step measures with, whatever the runner's image holds.
+      - name: Install DejaVu Sans
+        if: ${{ !cancelled() }}
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+
       # Chrome comes with the runner's image.
       - name: Pages fit a small screen with large text
         if: ${{ !cancelled() }}

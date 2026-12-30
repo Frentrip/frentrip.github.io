@@ -3,6 +3,7 @@
 //
 // - the text follows the browser's size;
 // - the page never scrolls sideways (a wide table scrolls inside itself);
+// - a button's words stay whole;
 // - Tab reaches every link, in order, each on screen with a visible outline;
 // - a table that scrolls can be scrolled with the keyboard.
 //
@@ -154,20 +155,34 @@ const LINKS = `[...document.querySelectorAll('a[href]')].filter((a) => a.getClie
 const FOCUSED = `(() => {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
-  const box = el.getClientRects()[0];
   const style = getComputedStyle(el);
   return {
     link: ${LINKS}.indexOf(el),
     table: [...document.querySelectorAll('table')].indexOf(el),
     text: (el.textContent.trim() || el.getAttribute('aria-label') || '').slice(0, 40),
     outlined: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
-    onScreen: !!box && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth,
+    // Any line of it: with large text, a link can be taller than the screen.
+    onScreen: [...el.getClientRects()].some(
+      (box) => box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth,
+    ),
   };
 })()`;
 
 /** Runs in the page: which tables are wider than their own box. */
 const WIDE_TABLES = `[...document.querySelectorAll('table')]
   .flatMap((t, i) => (t.scrollWidth > t.clientWidth ? [i] : []))`;
+
+/** Runs in the page: words split over two lines inside a button. */
+const BROKEN_WORDS = `[...document.querySelectorAll('a')]
+  .filter((a) => getComputedStyle(a).display === 'inline-block')
+  .flatMap((a) => [...a.childNodes])
+  .filter((node) => node.nodeType === Node.TEXT_NODE)
+  .flatMap((node) => [...node.data.matchAll(/[^\\s-]+/g)].flatMap((word) => {
+    const range = document.createRange();
+    range.setStart(node, word.index);
+    range.setEnd(node, word.index + word[0].length);
+    return new Set([...range.getClientRects()].map((line) => line.top)).size > 1 ? [word[0]] : [];
+  }))`;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -212,6 +227,9 @@ async function checkPage(page, path, base, size) {
 
   const width = await run('document.documentElement.scrollWidth');
   if (width > WIDTH) problems.push(`is ${width}px wide`);
+
+  const broken = await run(BROKEN_WORDS);
+  if (broken.length) problems.push(`breaks a button's words: ${broken.join(', ')}`);
 
   const links = await run(`${LINKS}.length`);
   const wide = new Set(await run(WIDE_TABLES));

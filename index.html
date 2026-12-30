@@ -70,14 +70,15 @@
 -->
 <link rel="stylesheet" href="assets/tokens.css">
 <style>
+/* Side padding is capped by the screen's width, so large text keeps its room. */
 *{box-sizing:border-box}
 html{height:100%}
-body{margin:0;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;
+body{margin:0;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:min(1.5rem,7.5vw);
   font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--color-content);
   background:#123e41 url(assets/world-map.png) center/cover no-repeat}
 body::before{content:"";position:fixed;inset:0;background:color-mix(in srgb,var(--color-scrim) 30%,transparent);pointer-events:none}
 main,.latest{position:relative;width:100%;max-width:24rem;background:var(--color-surface);border:1px solid var(--color-border);
-  border-radius:.5rem;padding:2rem 1.5rem;box-shadow:0 8px 24px rgb(0 0 0/.25);text-align:center}
+  border-radius:.5rem;padding:2rem min(1.5rem,7.5vw);box-shadow:0 8px 24px rgb(0 0 0/.25);text-align:center}
 .banner{display:block;width:100%;max-width:15rem;height:auto;margin:0 auto}
 .brand{margin:0;font:inherit}
 .tagline{margin:.75rem 0 0;color:var(--color-muted);font-size:.875rem}
@@ -86,12 +87,12 @@ main,.latest{position:relative;width:100%;max-width:24rem;background:var(--color
 .play img{display:block;width:12rem;max-width:100%;height:auto}
 .note{margin:0;color:var(--color-muted);font-size:.8125rem}
 .legal{margin:.75rem 0 0;color:var(--color-muted);font-size:.75rem}
-.open{display:inline-block;margin-top:1rem;padding:.625rem 1.25rem;border-radius:999px;border:1px solid var(--color-border);
+.open{display:inline-block;margin-top:1rem;padding:.625rem min(1.25rem,6.25vw);border-radius:999px;border:1px solid var(--color-border);
   color:var(--color-content);text-decoration:none;font-weight:600;max-width:100%;overflow-wrap:break-word}
 .open:hover,.open:focus-visible{background:var(--color-surface-raised)}
 nav{margin-top:1.5rem;font-size:.8125rem;color:var(--color-muted)}
 a{color:var(--color-brand)}
-.latest{padding:1.25rem 1.5rem;text-align:left}
+.latest{padding:1.25rem min(1.5rem,7.5vw);text-align:left}
 .latest h2{margin:0 0 .5rem;font-size:1rem}
 .latest ul{list-style:none;margin:0;padding:0}
 .latest li{padding:.5rem 0;border-top:1px solid var(--color-border)}
